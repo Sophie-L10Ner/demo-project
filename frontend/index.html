@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StoryQuest — Bedtime Adventures</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- BACKGROUND CANVAS -->
+  <canvas id="cosmos"></canvas>
+
+  <!-- ── SCREEN 1: INPUT ── -->
+  <div id="screen-input" class="screen active">
+    <nav>
+      <div class="logo">Story<span>Quest</span><sup>™</sup></div>
+      <div class="nav-badge">⚡ FREE</div>
+    </nav>
+
+    <main class="input-main">
+      <div class="hero-glow glow-1"></div>
+      <div class="hero-glow glow-2"></div>
+
+      <!-- XP Bar -->
+      <div class="xp-bar-wrap">
+        ⚡ STORY XP
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <span class="xp-label">Level 1</span>
+      </div>
+
+      <!-- Mascot -->
+      <div class="mascot" id="mascot">
+        <div class="mascot-orbit">
+          <span class="orbit-star s1">⭐</span>
+          <span class="orbit-star s2">✨</span>
+          <span class="orbit-star s3">🌟</span>
+        </div>
+        <div class="mascot-face"></div>
+      </div>
+
+      <div class="hero-badge">🔥 NEW QUEST UNLOCKED TONIGHT</div>
+
+      <h1>
+        <span class="pop-coral">Personalized</span> bedtime<br>
+        <span class="pop-yellow">adventures</span> for your<br>
+        <span class="pop-mint">little hero!</span>
+      </h1>
+
+      <p class="hero-sub">
+        Enter your child's name and age — and launch a
+        <strong>brand new story</strong> made just for them.
+      </p>
+
+      <!-- Quest Card -->
+      <div class="quest-card">
+        <div class="quest-card-label">TONIGHT'S QUEST</div>
+        <div class="quest-form">
+          <input
+            id="childName"
+            class="quest-input"
+            type="text"
+            placeholder="Hero's name..."
+            maxlength="20"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+          <div class="age-buttons" id="ageButtons">
+            <button class="age-btn" data-age="2">Age 2</button>
+            <button class="age-btn" data-age="3">Age 3</button>
+            <button class="age-btn" data-age="4">Age 4</button>
+          </div>
+          <button id="launchBtn" class="btn-launch" onclick="handleLaunch()">
+            🚀 Launch Story!
+          </button>
+        </div>
+        <div id="inputError" class="input-error hidden"></div>
+      </div>
+
+      <div class="achievements">
+        <div class="chip unlocked"><div class="dot"></div>Zero Setup</div>
+        <div class="chip unlocked"><div class="dot"></div>Ages 2–4</div>
+        <div class="chip unlocked"><div class="dot"></div>AI-Powered</div>
+        <div class="chip unlocked"><div class="dot"></div>Free Forever</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ── SCREEN 2: LOADING ── -->
+  <div id="screen-loading" class="screen">
+    <main class="loading-main">
+      <div class="loading-mascot">
+        <div class="mascot-orbit slow">
+          <span class="orbit-star s1">⭐</span>
+          <span class="orbit-star s2">✨</span>
+          <span class="orbit-star s3">🌟</span>
+        </div>
+        <div class="mascot-face pulse"></div>
+      </div>
+
+      <h2 class="loading-title">Crafting <span id="loadingName"></span>'s Adventure...</h2>
+
+      <div class="loading-steps">
+        <div class="loading-step" id="step1">
+          <div class="step-icon">✍️</div>
+          <div class="step-text">
+            <div class="step-label">Writing the story</div>
+            <div class="step-bar"><div class="step-fill" id="fill1"></div></div>
+          </div>
+          <div class="step-status" id="status1">⟳</div>
+        </div>
+        <div class="loading-step" id="step2">
+          <div class="step-icon">🎙️</div>
+          <div class="step-text">
+            <div class="step-label">Recording narration</div>
+            <div class="step-bar"><div class="step-fill" id="fill2"></div></div>
+          </div>
+          <div class="step-status" id="status2">·</div>
+        </div>
+        <div class="loading-step" id="step3">
+          <div class="step-icon">🚀</div>
+          <div class="step-text">
+            <div class="step-label">Launching adventure</div>
+            <div class="step-bar"><div class="step-fill" id="fill3"></div></div>
+          </div>
+          <div class="step-status" id="status3">·</div>
+        </div>
+      </div>
+
+      <div class="loading-xp">+350 XP on completion!</div>
+
+      <button class="btn-cancel" onclick="cancelGeneration()">✕ Cancel</button>
+    </main>
+  </div>
+
+  <!-- ── SCREEN 3: PLAYBACK ── -->
+  <div id="screen-playback" class="screen">
+    <main class="playback-main">
+      <div class="playback-header">
+        <div class="playback-badge">🎮 STORY IN PROGRESS</div>
+        <div class="session-xp" id="sessionXP">+0 XP</div>
+      </div>
+
+      <!-- Animated mascot during playback -->
+      <div class="playback-mascot">
+        <div class="mascot-orbit" id="playOrbit">
+          <span class="orbit-star s1">⭐</span>
+          <span class="orbit-star s2">✨</span>
+          <span class="orbit-star s3">🌟</span>
+        </div>
+        <div class="mascot-face" id="playMascot"></div>
+      </div>
+
+      <div class="story-title">
+        <span id="playbackName"></span>'s Adventure
+      </div>
+
+      <!-- Audio element (hidden) -->
+      <audio id="storyAudio" preload="auto"></audio>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <span class="time-label" id="timeElapsed">0:00</span>
+        <div class="progress-bar-outer" id="progressBarOuter">
+          <div class="progress-bar-fill" id="progressFill"></div>
+          <div class="progress-thumb" id="progressThumb"></div>
+        </div>
+        <span class="time-label" id="timeTotal">0:00</span>
+      </div>
+
+      <!-- Controls -->
+      <div class="playback-controls">
+        <button class="ctrl-btn skip-btn" onclick="skip(-10)" title="Rewind 10s">⏮ 10s</button>
+        <button class="ctrl-btn play-pause-btn" id="playPauseBtn" onclick="togglePlay()">
+          <span id="playPauseIcon">⏸</span>
+        </button>
+        <button class="ctrl-btn skip-btn" onclick="skip(10)" title="Skip 10s">10s ⏭</button>
+      </div>
+
+      <!-- Completion badge (hidden until done) -->
+      <div id="completionBadge" class="completion-badge hidden">
+        <div class="badge-inner">
+          <div class="badge-star">⭐</div>
+          <div class="badge-title">Quest Complete!</div>
+          <div class="badge-xp">+350 XP EARNED</div>
+        </div>
+      </div>
+
+      <div class="playback-actions">
+        <button class="btn-new-story" onclick="confirmNewStory()">🔄 New Story</button>
+      </div>
+
+      <!-- Stats strip -->
+      <div class="story-stats">
+        <div class="stat-chip">⏱ <span id="statDuration">—</span></div>
+        <div class="stat-chip">📝 <span id="statWords">—</span> words</div>
+        <div class="stat-chip">⚡ <span id="statLatency">—</span></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ── ERROR TOAST ── -->
+  <div id="errorToast" class="error-toast hidden">
+    <span id="toastMsg"></span>
+    <button onclick="hideToast()">✕</button>
+  </div>
+
+  <!-- ── CONFIRM MODAL ── -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-icon">🔄</div>
+      <h3>Start a new story?</h3>
+      <p>Your current adventure will stop.</p>
+      <div class="modal-actions">
+        <button class="modal-btn-cancel" onclick="closeModal()">Keep Listening</button>
+        <button class="modal-btn-confirm" onclick="goHome()">New Story</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

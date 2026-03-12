@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StoryQuest — Launch Your Child's Adventure!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:   #2D1B69;
+      --purple2:  #3D2B89;
+      --violet:   #5B3FC8;
+      --electric: #7C6FFF;
+      --coral:    #FF6B6B;
+      --yellow:   #FFD93D;
+      --mint:     #6BCBAC;
+      --sky:      #74D7FF;
+      --bg:       #1A0E3D;
+      --surface:  #231354;
+      --card:     #2A1860;
+      --text:     #F0EEFF;
+      --muted:    rgba(240,238,255,0.5);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+    }
+
+    /* ── BACKGROUND GRID ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,111,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,111,255,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.04) 2px,
+        rgba(0,0,0,0.04) 4px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      padding: 1.25rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(26, 14, 61, 0.95);
+      border-bottom: 2px solid var(--violet);
+      box-shadow: 0 0 30px rgba(124,111,255,0.3);
+    }
+
+    .logo {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: var(--yellow);
+      text-shadow:
+        0 0 20px rgba(255,217,61,0.5),
+        3px 3px 0 rgba(255,107,107,0.5);
+      letter-spacing: 0.02em;
+    }
+
+    .logo sup {
+      font-size: 0.55em;
+      vertical-align: super;
+      color: var(--electric);
+      text-shadow: 0 0 10px var(--electric);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .level-badge {
+      background: var(--violet);
+      color: var(--yellow);
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--yellow);
+      box-shadow: 0 0 12px rgba(255,217,61,0.3);
+      letter-spacing: 0.05em;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0.6;
+      letter-spacing: 0.05em;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    nav ul li a:hover { opacity: 1; color: var(--yellow); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 5rem;
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Glow blob behind hero */
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .glow-1 {
+      width: 500px; height: 500px;
+      background: rgba(124,111,255,0.15);
+      top: 10%; left: -10%;
+    }
+
+    .glow-2 {
+      width: 400px; height: 400px;
+      background: rgba(107,203,172,0.1);
+      top: 20%; right: -5%;
+    }
+
+    /* XP Bar top */
+    .xp-bar-wrap {
+      background: rgba(45, 27, 105, 0.8);
+      border: 1px solid rgba(124,111,255,0.3);
+      border-radius: 12px;
+      padding: 0.6rem 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--yellow);
+    }
+
+    .xp-bar {
+      width: 120px;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, var(--electric), var(--mint));
+      border-radius: 4px;
+      transition: width 2s ease 0.5s;
+    }
+
+    .xp-label { color: var(--muted); font-weight: 400; }
+
+    /* Big mascot moon character */
+    .mascot {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .mascot-face {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%,
+        #FFFDE0, #FFD93D 50%, #F0A500 85%, #C07800);
+      box-shadow:
+        0 0 40px rgba(255,217,61,0.5),
+        0 0 80px rgba(255,217,61,0.2),
+        inset -20px -10px 30px rgba(150,80,0,0.3);
+      position: relative;
+      overflow: hidden;
+      animation: mascot-bounce 3s ease-in-out infinite;
+    }
+
+    @keyframes mascot-bounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    /* Moon face eyes */
+    .mascot-face::before {
+      content: '';
+      position: absolute;
+      top: 38%;
+      left: 28%;
+      width: 16px; height: 16px;
+      background: var(--purple);
+      border-radius: 50%;
+      box-shadow: 32px 0 0 var(--purple);
+    }
+
+    /* Moon smile */
+    .mascot-face::after {
+      content: '';
+      position: absolute;
+      top: 58%;
+      left: 30%;
+      width: 40%;
+      height: 20%;
+      border-bottom: 4px solid var(--purple);
+      border-radius: 0 0 50% 50%;
+    }
+
+    /* Stars orbiting mascot */
+    .mascot-orbit {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 220px; height: 220px;
+      margin: -110px 0 0 -110px;
+      border-radius: 50%;
+      animation: orbit 6s linear infinite;
+    }
+
+    @keyframes orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .orbit-star {
+      position: absolute;
+      font-size: 1.2rem;
+      filter: drop-shadow(0 0 6px var(--yellow));
+    }
+
+    .orbit-star:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+    .orbit-star:nth-child(2) { bottom: 0; left: 50%; transform: translateX(-50%); }
+    .orbit-star:nth-child(3) { left: 0; top: 50%; transform: translateY(-50%); }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--coral), #FF8E53);
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.75rem;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+      animation: badge-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badge-pulse {
+      0%, 100% { box-shadow: 0 4px 15px rgba(255,107,107,0.4); }
+      50% { box-shadow: 0 4px 30px rgba(255,107,107,0.7), 0 0 60px rgba(255,107,107,0.2); }
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 1rem;
+      text-shadow: 3px 3px 0 rgba(45,27,105,0.8);
+    }
+
+    h1 .pop-yellow { color: var(--yellow); text-shadow: 0 0 20px rgba(255,217,61,0.4), 3px 3px 0 rgba(200,140,0,0.5); }
+    h1 .pop-coral { color: var(--coral); text-shadow: 3px 3px 0 rgba(180,50,50,0.4); }
+    h1 .pop-mint { color: var(--mint); text-shadow: 3px 3px 0 rgba(40,130,90,0.4); }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8;
+      font-weight: 400;
+    }
+
+    .hero-sub strong { color: var(--sky); font-weight: 700; }
+
+    /* Quest card CTA */
+    .quest-card {
+      background: linear-gradient(135deg, var(--purple2), var(--violet));
+      border: 2px solid rgba(124,111,255,0.5);
+      border-radius: 20px;
+      padding: 2rem 3rem;
+      display: inline-block;
+      position: relative;
+      margin-bottom: 2rem;
+      box-shadow:
+        0 20px 60px rgba(45,27,105,0.6),
+        0 0 0 1px rgba(255,255,255,0.05) inset;
+    }
+
+    .quest-card::before {
+      content: 'TONIGHT\'S QUEST';
+      position: absolute;
+      top: -0.75rem;
+      left: 1.5rem;
+      background: var(--coral);
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .quest-form {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .quest-input {
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(124,111,255,0.4);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 160px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .quest-input::placeholder { color: rgba(240,238,255,0.3); font-weight: 400; }
+
+    .quest-input:focus {
+      border-color: var(--electric);
+      box-shadow: 0 0 20px rgba(124,111,255,0.3);
+    }
+
+    .age-select {
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(124,111,255,0.4);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+
+    .age-select:focus { border-color: var(--electric); }
+    .age-select option { background: var(--purple); }
+
+    .btn-launch {
+      background: linear-gradient(135deg, var(--yellow), #FFBA00);
+      color: var(--purple);
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      padding: 0.9rem 2rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.3s;
+      box-shadow: 0 8px 25px rgba(255,217,61,0.4), 0 3px 0 #C07800;
+      white-space: nowrap;
+    }
+
+    .btn-launch:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(255,217,61,0.6), 0 3px 0 #C07800;
+    }
+
+    .btn-launch:active { transform: translateY(1px); }
+
+    .btn-download {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--electric);
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
+      padding: 1rem 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(124,111,255,0.4), 0 3px 0 #4030B0;
+      transition: transform 0.15s, box-shadow 0.3s;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(124,111,255,0.6), 0 3px 0 #4030B0;
+    }
+
+    .free-tag {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 1rem;
+      display: block;
+    }
+
+    /* Achievement chips */
+    .achievements {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .chip {
+      background: rgba(45, 27, 105, 0.8);
+      border: 1px solid rgba(124,111,255,0.3);
+      border-radius: 999px;
+      padding: 0.4rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .chip.unlocked { color: var(--text); border-color: var(--mint); }
+    .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); }
+
+    /* ── HOW IT WORKS ── */
+    .how {
+      padding: 6rem 2rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .how-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-tag {
+      background: var(--violet);
+      color: var(--yellow);
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.7rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      letter-spacing: 0.1em;
+    }
+
+    .how h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      color: var(--text);
+    }
+
+    .quest-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .quest-step {
+      background: var(--card);
+      border: 1px solid rgba(124,111,255,0.2);
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .quest-step:hover {
+      transform: translateY(-6px);
+      border-color: rgba(124,111,255,0.5);
+    }
+
+    /* Numbered top-right stamp */
+    .step-stamp {
+      position: absolute;
+      top: 1.25rem; right: 1.25rem;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.9rem;
+    }
+
+    .quest-step:nth-child(1) .step-stamp { border-color: var(--coral); color: var(--coral); }
+    .quest-step:nth-child(2) .step-stamp { border-color: var(--electric); color: var(--electric); }
+    .quest-step:nth-child(3) .step-stamp { border-color: var(--mint); color: var(--mint); }
+
+    .step-emoji {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .quest-step h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .quest-step:nth-child(1) h3 { color: var(--coral); }
+    .quest-step:nth-child(2) h3 { color: var(--electric); }
+    .quest-step:nth-child(3) h3 { color: var(--mint); }
+
+    .quest-step p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* XP reward chip on each step */
+    .xp-reward {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255,217,61,0.1);
+      border: 1px solid rgba(255,217,61,0.3);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--yellow);
+      margin-top: 1rem;
+    }
+
+    /* ── FEATURES / POWER-UPS ── */
+    .features {
+      padding: 6rem 2rem;
+      background: linear-gradient(180deg, transparent, rgba(45,27,105,0.3), transparent);
+      position: relative;
+      z-index: 10;
+    }
+
+    .feat-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .feat-inner h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      color: var(--text);
+      margin-bottom: 3.5rem;
+    }
+
+    .powerup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .powerup {
+      background: var(--card);
+      border: 1px solid rgba(124,111,255,0.15);
+      border-radius: 16px;
+      padding: 1.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .powerup:hover {
+      transform: translateX(6px);
+      border-color: rgba(124,111,255,0.4);
+    }
+
+    .powerup-icon {
+      min-width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .powerup:nth-child(1) .powerup-icon { background: rgba(255,107,107,0.15); }
+    .powerup:nth-child(2) .powerup-icon { background: rgba(116,215,255,0.15); }
+    .powerup:nth-child(3) .powerup-icon { background: rgba(107,203,172,0.15); }
+    .powerup:nth-child(4) .powerup-icon { background: rgba(255,217,61,0.15); }
+
+    .powerup-text h4 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .powerup:nth-child(1) .powerup-text h4 { color: var(--coral); }
+    .powerup:nth-child(2) .powerup-text h4 { color: var(--sky); }
+    .powerup:nth-child(3) .powerup-text h4 { color: var(--mint); }
+    .powerup:nth-child(4) .powerup-text h4 { color: var(--yellow); }
+
+    .powerup-text p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* UNLOCKED badge */
+    .unlocked-badge {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--purple);
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.6rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+
+    /* ── STATS STRIP ── */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      padding: 4rem 2rem;
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .stats::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--purple2), var(--violet) 50%, var(--purple2));
+      opacity: 0.4;
+    }
+
+    .stat {
+      flex: 1;
+      max-width: 200px;
+      text-align: center;
+      padding: 1.5rem;
+      position: relative;
+      border-right: 1px solid rgba(124,111,255,0.2);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.5rem;
+      color: var(--yellow);
+      display: block;
+      text-shadow: 0 0 20px rgba(255,217,61,0.4);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+    }
+
+    /* ── FINAL CTA ── */
+    .final-cta {
+      padding: 8rem 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .final-cta h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .final-cta h2 span { color: var(--yellow); }
+
+    .final-cta p {
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      font-size: 1rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(10,5,25,0.9);
+      border-top: 1px solid rgba(124,111,255,0.2);
+      padding: 2.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    footer p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Floating particles */
+    .particle {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      animation: float-up var(--dur) ease-in infinite var(--del);
+    }
+
+    @keyframes float-up {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-20px) translateX(var(--dx)); opacity: 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.25rem; }
+      nav ul { display: none; }
+      .hero { padding: 6rem 1.25rem 4rem; }
+      .quest-form { flex-direction: column; }
+      .quest-input, .age-select, .btn-launch { width: 100%; }
+      .quest-steps { grid-template-columns: 1fr; }
+      .powerup-grid { grid-template-columns: 1fr; }
+      .stats { flex-wrap: wrap; }
+      .stat { min-width: 50%; border: none; }
+      footer { flex-direction: column; gap: 1rem; padding: 2rem 1.25rem; text-align: center; }
+      .how, .features, .final-cta { padding: 4rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Story<span style="color:var(--coral);">Quest</span><sup>™</sup></div>
+    <div class="nav-right">
+      <span class="level-badge">⚡ FREE TONIGHT</span>
+      <ul>
+        <li><a href="#how">How To Play</a></li>
+        <li><a href="#powerups">Power-Ups</a></li>
+        <li><a href="#launch">Launch!</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow glow-1"></div>
+    <div class="hero-glow glow-2"></div>
+
+    <!-- XP Bar -->
+    <div class="xp-bar-wrap">
+      ⚡ STORY XP
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <span class="xp-label">Level 1 → 2</span>
+    </div>
+
+    <!-- Mascot moon -->
+    <div class="mascot">
+      <div class="mascot-orbit">
+        <span class="orbit-star">⭐</span>
+        <span class="orbit-star">✨</span>
+        <span class="orbit-star">🌟</span>
+      </div>
+      <div class="mascot-face"></div>
+    </div>
+
+    <div class="hero-badge">🔥 NEW QUEST UNLOCKED TONIGHT</div>
+
+    <h1>
+      <span class="pop-coral">Personalized</span> bedtime<br>
+      <span class="pop-yellow">adventures</span> for your<br>
+      <span class="pop-mint">little hero!</span>
+    </h1>
+
+    <p class="hero-sub">
+      Enter your child's name and age — and launch a <strong>brand new story</strong> made just for them. Every night. Every time. Always free.
+    </p>
+
+    <!-- Interactive quest card -->
+    <div class="quest-card">
+      <div class="quest-form">
+        <input class="quest-input" type="text" placeholder="Hero's name..." maxlength="20" />
+        <select class="age-select">
+          <option value="" disabled selected>Age ▾</option>
+          <option value="2">Age 2</option>
+          <option value="3">Age 3</option>
+          <option value="4">Age 4</option>
+        </select>
+        <button class="btn-launch" onclick="handleLaunch()">🚀 Launch Story!</button>
+      </div>
+    </div>
+
+    <a href="#launch" class="btn-download">⬇️ Download for iPhone</a>
+    <span class="free-tag">Free · No account · No login needed</span>
+
+    <!-- Achievement chips -->
+    <div class="achievements">
+      <div class="chip unlocked"><div class="dot"></div> Zero Setup</div>
+      <div class="chip unlocked"><div class="dot"></div> Ages 2-4</div>
+      <div class="chip unlocked"><div class="dot"></div> AI-Powered</div>
+      <div class="chip"><span style="opacity:0.3">🔒</span> New Story Nightly</div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="how-inner">
+      <div class="section-header">
+        <span class="section-tag">HOW TO PLAY</span>
+        <h2>3 Steps to Story Time</h2>
+      </div>
+
+      <div class="quest-steps">
+        <div class="quest-step">
+          <div class="step-stamp">1</div>
+          <span class="step-emoji">✏️</span>
+          <h3>Name Your Hero</h3>
+          <p>Type in your child's name and pick their age. That's your whole quest setup — nothing else needed.</p>
+          <div class="xp-reward">+50 XP</div>
+        </div>
+        <div class="quest-step">
+          <div class="step-stamp">2</div>
+          <span class="step-emoji">⚡</span>
+          <h3>Generate the Quest</h3>
+          <p>Hit Launch and watch the magic happen. A brand new story is forged just for your little hero in seconds.</p>
+          <div class="xp-reward">+100 XP</div>
+        </div>
+        <div class="quest-step">
+          <div class="step-stamp">3</div>
+          <span class="step-emoji">🎧</span>
+          <h3>Listen & Dream</h3>
+          <p>A warm voice tells the story. Lock the phone, dim the lights, and let your hero drift off to dreamland.</p>
+          <div class="xp-reward">+200 XP ⭐</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES / POWER-UPS -->
+  <section class="features" id="powerups">
+    <div class="feat-inner">
+      <div class="section-header">
+        <span class="section-tag">POWER-UPS</span>
+        <h2>What you unlock tonight</h2>
+      </div>
+
+      <div class="powerup-grid">
+        <div class="powerup">
+          <div class="powerup-icon">🌙</div>
+          <div class="powerup-text">
+            <h4>Fresh Story Every Night <span class="unlocked-badge">UNLOCKED</span></h4>
+            <p>No repeats. Every session generates a brand new adventure. Your child is always the star.</p>
+          </div>
+        </div>
+        <div class="powerup">
+          <div class="powerup-icon">🎙️</div>
+          <div class="powerup-text">
+            <h4>Pro Narration <span class="unlocked-badge">UNLOCKED</span></h4>
+            <p>A calm, warm voice reads every story aloud — perfect for phone-screen-off, eyes-closed listening.</p>
+          </div>
+        </div>
+        <div class="powerup">
+          <div class="powerup-icon">🛡️</div>
+          <div class="powerup-text">
+            <h4>Age-Safe Content <span class="unlocked-badge">UNLOCKED</span></h4>
+            <p>Every story is crafted for ages 2–4. Soft themes, gentle language, soothing endings only.</p>
+          </div>
+        </div>
+        <div class="powerup">
+          <div class="powerup-icon">⚡</div>
+          <div class="powerup-text">
+            <h4>Instant Launch <span class="unlocked-badge">UNLOCKED</span></h4>
+            <p>No account. No password. No setup quest. Open the app and you're playing in seconds.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num" data-target="3">0</span>
+      <span class="stat-label">Min avg. story</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" data-target="∞">∞</span>
+      <span class="stat-label">Unique stories</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" data-target="0">0</span>
+      <span class="stat-label">Accounts needed</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" data-target="100">0</span>
+      <span class="stat-label">% Free</span>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta" id="launch">
+    <h2>Ready to launch <span>tonight's quest?</span></h2>
+    <p>Download free on iPhone. No account. No friction. Just stories.</p>
+    <a href="#" class="btn-download">⬇️ Download on the App Store</a>
+    <span class="free-tag" style="margin-top:1rem;">Free · iPhone only · Ages 2-4</span>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="logo" style="font-size:1.2rem;">Story<span style="color:var(--coral);">Quest</span></div>
+    <p>© 2026 StoryQuest · Bedtime adventures for little heroes · iOS</p>
+    <p style="opacity:0.3; font-size:0.72rem;">Privacy · Terms</p>
+  </footer>
+
+  <script>
+    // XP bar animation
+    setTimeout(() => {
+      document.getElementById('xpFill').style.width = '68%';
+    }, 600);
+
+    // Launch button handler
+    function handleLaunch() {
+      const name = document.querySelector('.quest-input').value.trim();
+      const age = document.querySelector('.age-select').value;
+      const btn = document.querySelector('.btn-launch');
+      if (!name || !age) {
+        btn.textContent = '⚠️ Enter name + age!';
+        btn.style.background = 'linear-gradient(135deg, var(--coral), #FF4040)';
+        setTimeout(() => {
+          btn.textContent = '🚀 Launch Story!';
+          btn.style.background = '';
+        }, 1500);
+        return;
+      }
+      btn.textContent = '✨ Generating...';
+      btn.style.background = 'linear-gradient(135deg, var(--mint), #3DA890)';
+      setTimeout(() => {
+        btn.textContent = '🎉 Story Ready!';
+        spawnParticles();
+        setTimeout(() => {
+          btn.textContent = '🚀 Launch Story!';
+          btn.style.background = '';
+        }, 2500);
+      }, 1800);
+    }
+
+    // Confetti-like particles on success
+    function spawnParticles() {
+      const colors = ['#FFD93D', '#FF6B6B', '#6BCBAC', '#7C6FFF', '#74D7FF'];
+      for (let i = 0; i < 25; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const dx = (Math.random() - 0.5) * 200 + 'px';
+        p.style.cssText = `
+          background: ${color};
+          left: ${30 + Math.random() * 40}%;
+          bottom: 0;
+          --dur: ${1.5 + Math.random() * 2}s;
+          --del: ${Math.random() * 0.5}s;
+          --dx: ${dx};
+          box-shadow: 0 0 6px ${color};
+        `;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 4000);
+      }
+    }
+
+    // Animated counters
+    const statNums = document.querySelectorAll('.stat-num[data-target]');
+    const statsObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const target = el.getAttribute('data-target');
+        if (target === '∞') return;
+        let current = 0;
+        const end = parseInt(target);
+        const step = end / 30;
+        const timer = setInterval(() => {
+          current = Math.min(current + step, end);
+          el.textContent = Math.round(current) + (target === '100' ? '%' : target === '3' ? ' min' : '');
+          if (current >= end) clearInterval(timer);
+        }, 40);
+        statsObserver.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+
+    statNums.forEach(el => statsObserver.observe(el));
+
+    // Scroll reveal for cards
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.quest-step, .powerup').forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = `opacity 0.5s ease ${i * 0.08}s, transform 0.5s ease ${i * 0.08}s`;
+      observer.observe(el);
+    });
+
+    // Background floating sparkles
+    setInterval(() => {
+      if (Math.random() > 0.7) {
+        const sp = document.createElement('div');
+        sp.style.cssText = `
+          position:fixed;
+          left:${Math.random()*100}%;
+          bottom:0;
+          width:3px; height:3px;
+          border-radius:50%;
+          background: #FFD93D;
+          pointer-events:none;
+          z-index:1;
+          opacity:0;
+          animation: float-up ${2+Math.random()*3}s ease-in forwards;
+          --dx: ${(Math.random()-0.5)*100}px;
+          --dur: ${2+Math.random()*3}s;
+          --del: 0s;
+        `;
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 6000);
+      }
+    }, 800);
+  </script>
+
+  <style>
+    @keyframes float-up {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.8; }
+      100% { transform: translateY(-100vh) translateX(var(--dx)); opacity: 0; }
+    }
+  </style>
+
+</body>
+</html>
