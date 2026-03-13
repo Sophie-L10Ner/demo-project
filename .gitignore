@@ -3,6 +3,10 @@ backend/.env
 backend/storyquest.db
 backend/logs/
 
+# Piper model files (large binaries — download via setup)
+backend/piper_models/*.onnx
+backend/piper_models/*.onnx.json
+
 # Python
 __pycache__/
 *.py[cod]

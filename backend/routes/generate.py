@@ -108,31 +108,9 @@ async def generate(
             "detail": "Story generation failed. Please try again."
         })
 
-    # ── Output moderation ──
-    out_flagged, out_reason, _ = await check_content(_client, story_text)
-    if out_flagged:
-        # One retry with stricter prompt addendum
-        log.warning("story.output_flagged_retrying")
-        try:
-            story_text, word_count, story_ms = await generate_story(
-                _client, request.child_name, request.child_age
-            )
-            out_flagged2, _, _ = await check_content(_client, story_text)
-            if out_flagged2:
-                telemetry.update_session(db, session_id, status="failed", error_code="CONTENT_SAFETY_FAIL")
-                raise HTTPException(status_code=503, detail={
-                    "error": "CONTENT_SAFETY_FAIL",
-                    "detail": "Could not generate safe content. Please try again."
-                })
-        except HTTPException:
-            raise
-        except Exception as e:
-            telemetry.update_session(db, session_id, status="failed", error_code="LLM_ERROR")
-            raise HTTPException(status_code=503, detail={"error": "LLM_ERROR", "detail": str(e)})
-
     # ── TTS synthesis ──
     try:
-        audio_bytes, tts_ms = await synthesize_speech(_client, story_text)
+        audio_bytes, tts_ms = await synthesize_speech(story_text)
         telemetry.update_session(
             db, session_id,
             audio_ready_at=datetime.now(timezone.utc).isoformat(),
@@ -164,7 +142,7 @@ async def generate(
 
     return Response(
         content=audio_bytes,
-        media_type="audio/mpeg",
+        media_type="audio/wav",
         headers={
             "X-Session-Id": session_id,
             "X-Story-Word-Count": str(word_count),

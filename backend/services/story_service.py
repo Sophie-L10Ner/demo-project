@@ -8,7 +8,7 @@ logger = structlog.get_logger()
 SYSTEM_PROMPT = """You are a gentle bedtime storyteller for toddlers aged 2 to 4 years old.
 
 Rules you must always follow:
-- Write a single, complete bedtime story of exactly 440 to 460 words
+- Write a single, complete bedtime story of exactly 100 to 130 words
 - The story must be calming, warm, and always end with the child falling peacefully asleep
 - Use very simple vocabulary appropriate for a toddler — short sentences, repetition is good
 - Never include anything scary, violent, dark, or overstimulating
@@ -23,7 +23,7 @@ Rules you must always follow:
 def build_user_prompt(name: str, age: int) -> str:
     return (
         f'Write a bedtime story for a child named "{name}" who is {age} years old. '
-        f"Remember: exactly 440–460 words, gentle theme, ends with {name} falling asleep."
+        f"Remember: exactly 100–130 words, gentle theme, ends with {name} falling asleep."
     )
 
 
@@ -40,12 +40,12 @@ async def generate_story(client: AsyncOpenAI, name: str, age: int) -> tuple[str,
 
     for attempt in range(2):
         response = await client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-4o-mini",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": build_user_prompt(name, age)},
             ],
-            max_tokens=650,
+            max_tokens=180,
             temperature=0.85,
             top_p=0.95,
         )
@@ -58,7 +58,7 @@ async def generate_story(client: AsyncOpenAI, name: str, age: int) -> tuple[str,
                     word_count=word_count, elapsed_ms=elapsed_ms)
 
         # Accept if within reasonable range
-        if 350 <= word_count <= 600:
+        if 80 <= word_count <= 180:
             return story, word_count, elapsed_ms
 
         logger.warning("story.word_count_out_of_range", word_count=word_count, attempt=attempt + 1)

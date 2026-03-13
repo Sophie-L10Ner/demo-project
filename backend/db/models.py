@@ -20,7 +20,6 @@ class Session(Base):
     performance = relationship("PerformanceMetric", back_populates="session", uselist=False)
     playback = relationship("PlaybackEvent", back_populates="session", uselist=False)
     moderation = relationship("ModerationLog", back_populates="session", uselist=False)
-    errors = relationship("ErrorLog", back_populates="session")
 
 
 class PerformanceMetric(Base):
@@ -77,5 +76,3 @@ class ErrorLog(Base):
     stack_trace = Column(Text, nullable=True)
     occurred_at = Column(String, nullable=False)
 
-    session = relationship("Session", back_populates="errors", foreign_keys=[session_id],
-                           primaryjoin="ErrorLog.session_id == Session.session_id")
